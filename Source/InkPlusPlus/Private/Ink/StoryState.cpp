@@ -1,5 +1,7 @@
 
 #include "Ink/StoryState.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 #include "Utility/InkPlusPlusLog.h"
 #include "Ink/Flow.h"
 #include "Ink/CallStack.h"
@@ -102,9 +104,9 @@ void Ink::FStoryState::LoadJSONObj(const FJsonObject& InJSONObj)
 		}
 
 		// Load up each flow (there may only be one)
-		for (const TPair<FString, TSharedPtr<FJsonValue>>& flowPair : flowsObjectMap)
+		for (const auto& flowPair : flowsObjectMap)
 		{
-			FString name = flowPair.Key;
+			FString name = FString(*flowPair.Key);
 			const TSharedPtr<FJsonObject> flowObject = flowPair.Value->AsObject();
 
 			// Load up this flow using JSON data
