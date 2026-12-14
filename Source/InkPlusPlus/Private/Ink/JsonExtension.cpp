@@ -51,20 +51,6 @@ TSharedPtr<Ink::FObject> Ink::FJsonExtension::JSONTokenToInkObject(const TShared
 	return result;
 }
 
-TMap<FString, TSharedPtr<FJsonValue>> Ink::FJsonExtension::ValuesToStringMap(const FJsonObject& InJSONObject)
-{
-	TMap<FString, TSharedPtr<FJsonValue>> convertedMap;
-	convertedMap.Reserve(InJSONObject.Values.Num());
-
-	for (const auto& jsonPair : InJSONObject.Values)
-	{
-		// jsonPair.Key is UE::TSharedString<TCHAR> on 5.8 (FString on 5.7); both dereference to const TCHAR*.
-		convertedMap.Add(FString(*jsonPair.Key), jsonPair.Value);
-	}
-
-	return convertedMap;
-}
-
 bool Ink::FJsonExtension::TryGetField(const FString& InFieldName, const FJsonObject& InJSONObject, TSharedPtr<FJsonValue>& OutValue)
 {
 	const TSharedPtr<FJsonValue> value = InJSONObject.TryGetField(InFieldName);

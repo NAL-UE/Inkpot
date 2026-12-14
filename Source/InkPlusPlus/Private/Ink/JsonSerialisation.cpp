@@ -110,10 +110,7 @@ TMap<Ink::FStringType, TSharedPtr<Ink::FObject>> Ink::FJsonSerialisation::JsonOb
 	TMap<FStringType, TSharedPtr<Ink::FObject>> dictionary;
 	dictionary.Reserve(InJSONObject.Values.Num());
 
-	const TMap<FString, TSharedPtr<FJsonValue>> jsonDict = Ink::FJsonExtension::ValuesToStringMap(InJSONObject);
-	dictionary.Reserve(jsonDict.Num());
-
-	for (const TPair<FString, TSharedPtr<FJsonValue>>& pair : jsonDict)
+	for (const auto& pair : InJSONObject.Values)
 	{
 		dictionary.Add(FStringType(*pair.Key), TSharedPtr<FObject>(JsonTokenToRuntimeObject(*pair.Value)));
 	}
@@ -126,10 +123,7 @@ TMap<Ink::FStringType, int32> Ink::FJsonSerialisation::JsonObjectToIntDictionary
 	TMap<FStringType, int32> dictionary;
 	dictionary.Reserve(InJSONObject.Values.Num());
 
-	const TMap<FString, TSharedPtr<FJsonValue>> jsonDict = Ink::FJsonExtension::ValuesToStringMap(InJSONObject);
-	dictionary.Reserve(jsonDict.Num());
-
-	for (const TPair<FString, TSharedPtr<FJsonValue>>& pair : jsonDict)
+	for (const auto& pair : InJSONObject.Values)
 	{
 		int32 value;
 		if (pair.Value->TryGetNumber(value))
@@ -188,9 +182,8 @@ TSharedPtr<Ink::FContainer> Ink::FJsonSerialisation::JsonArrayToContainer(const 
 	if (InJSONArray.Num() > 0 && InJSONArray.Last()->TryGetObject(terminatingObject))
 	{
 		TMap<FString, TSharedPtr<Ink::FObject>> namedOnlyContent;
-		const TMap<FString, TSharedPtr<FJsonValue>> terminatingValues = Ink::FJsonExtension::ValuesToStringMap(*terminatingObject->Get());
-		namedOnlyContent.Reserve(terminatingValues.Num());
-		for (const TPair<FString, TSharedPtr<FJsonValue>>& pair : terminatingValues)
+		namedOnlyContent.Reserve(terminatingObject->Get()->Values.Num());
+		for (const auto& pair : terminatingObject->Get()->Values)
 		{
 			const FString key = FString(*pair.Key);
 			if (key == TEXT("#f"))
@@ -776,9 +769,10 @@ TSharedPtr<Ink::FObject> Ink::FJsonSerialisation::JsonTokenToRuntimeObject(const
 		// List Value
 		if (Ink::FJsonExtension::TryGetField(TEXT("list"), *objectValue, propertyValue))
 		{
-			TMap<FString, TSharedPtr<FJsonValue>> listContent = Ink::FJsonExtension::ValuesToStringMap(*propertyValue->AsObject());
-			
-			Ink::FInkList rawList;			
+			// Hold the object alive: propertyValue is reused for "origins" below.
+			const TSharedPtr<FJsonObject> listContentObject = propertyValue->AsObject();
+
+			Ink::FInkList rawList;
 			if (Ink::FJsonExtension::TryGetField(TEXT("origins"), *objectValue, propertyValue))
 			{
 				const TArray<TSharedPtr<FJsonValue>> namesAsObjects = propertyValue->AsArray();
@@ -831,8 +825,7 @@ TSharedPtr<Ink::FListDefinitionsOrigin> Ink::FJsonSerialisation::JsonTokenToList
 	}
 
 	TArray<TSharedPtr<Ink::FListDefinition>> allDefinitions;
-	const TMap<FString, TSharedPtr<FJsonValue>> definitionsValues = Ink::FJsonExtension::ValuesToStringMap(*definitionsObject->Get());
-	for (const TPair<FString, TSharedPtr<FJsonValue>>& pair : definitionsValues)
+	for (const auto& pair : definitionsObject->Get()->Values)
 	{
 		const FString name = FString(*pair.Key);
 		const TSharedPtr<FJsonObject>* listDefinitionJson;
@@ -843,10 +836,9 @@ TSharedPtr<Ink::FListDefinitionsOrigin> Ink::FJsonSerialisation::JsonTokenToList
 		}
 
 		// Cast (string, value) to (string, int) for items
-		const TMap<FString, TSharedPtr<FJsonValue>> listDefinitionValues = Ink::FJsonExtension::ValuesToStringMap(*listDefinitionJson->Get());
 		TMap<FString, int32> items;
-		items.Reserve(listDefinitionValues.Num());
-		for (const TPair<FString, TSharedPtr<FJsonValue>>& definitionsPair : listDefinitionValues)
+		items.Reserve(listDefinitionJson->Get()->Values.Num());
+		for (const auto& definitionsPair : listDefinitionJson->Get()->Values)
 		{
 			int32 value;
 			if (!definitionsPair.Value->TryGetNumber(value))

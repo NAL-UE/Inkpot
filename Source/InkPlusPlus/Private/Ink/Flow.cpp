@@ -6,7 +6,6 @@
 #include "Ink/Choice.h"
 #include "Ink/CallStack.h"
 #include "Ink/JsonSerialisation.h"
-#include "Ink/JsonExtension.h"
 
 
 Ink::FFlow::FFlow(const FString& InName, Ink::FStory* InStory)
@@ -41,7 +40,7 @@ Ink::FFlow::FFlow(const FString& InName, Ink::FStory* InStory, const TSharedPtr<
 	// Choice Threads is optional
 	const TSharedPtr<FJsonObject>* jsonChoiceThreadsObject;
 	if (InJSONObject->TryGetObjectField(TEXT("choiceThreads"), jsonChoiceThreadsObject))
-		LoadFlowChoiceThreads(Ink::FJsonExtension::ValuesToStringMap(*jsonChoiceThreadsObject->Get()), *InStory);
+		LoadFlowChoiceThreads(*jsonChoiceThreadsObject->Get(), *InStory);
 }
 
 
